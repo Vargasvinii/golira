@@ -129,6 +129,16 @@
   // ------------------------------------------------------------------
   // Ações. Devolve true se o botão era dos desafios (o Mural então se atualiza).
   // ------------------------------------------------------------------
+// avisa a matilha por notificação (o servidor só deixa o ADM disparar, uma vez por desafio); se falhar, o desafio segue valendo
+  async function avisarMatilha(id) {
+    if (!id) return;
+    try {
+      const ses = await G.sb.auth.getSession();
+      const token = ses.data && ses.data.session ? ses.data.session.access_token : '';
+      await fetch('/api/desafio', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ id }) });
+    } catch (e) { /* silencioso */ }
+  }
+
   G.desafiosAct = async function (acao, id, nMembros) {
     if (D.busy) return true;
     D.busy = true;
@@ -142,9 +152,10 @@
         const r = await sb.from('challenges').insert({
           kind: s.kind, metric: s.metric, title: s.title, description: s.desc, badge: s.badge,
           target: s.target, starts_on: hoje, ends_on: addDias(hoje, DURACAO - 1),
-        });
+        }).select('id').single();
         if (r.error) { G.toast && G.toast('Não consegui criar o desafio: ' + r.error.message); return true; }
         D.off = 0;
+        avisarMatilha(r.data && r.data.id);
         G.toast && G.toast('Desafio no ar! Bora, matilha.');
       } else if (acao === 'entrar') {
         const r = await sb.from('challenge_members').insert({ challenge_id: id });
