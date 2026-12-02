@@ -196,3 +196,5 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function public.group_badges() from public, anon;
 grant execute on function public.group_badges() to authenticated;
+
+revoke execute on function public.challenges_before_insert() from public, anon, authenticated; -- função de gatilho: ninguém chama direto

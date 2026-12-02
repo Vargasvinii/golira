@@ -51,3 +51,5 @@ create trigger mural_comment_bi before insert on public.mural_comments
 
 -- opção de desligar esse aviso
 alter table public.notification_prefs add column if not exists comments boolean not null default true;
+
+revoke execute on function public.mural_comment_before_insert() from public, anon, authenticated; -- função de gatilho: ninguém chama direto
