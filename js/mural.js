@@ -13,6 +13,7 @@
 
   const DAY_MS = 24 * 60 * 60 * 1000;
   const MAX = 280;
+  const MAX_COM = 200;
   const MAX_REC = 500;
   const EMOJIS = ['👍🏽', '🍪', '🔥', '💪', '🍅'];
   const POLL_MS = 25000;
@@ -34,7 +35,8 @@
   let limpou = false;     // faxina de fotos velhas (1x por abertura do app)
   const urlCache = new Map(); // caminho -> { url, t }
 
-  let state = null;       // { posts, reacts, rec }
+  let state = null;       // { posts, reacts, rec, comments }  (comments null = falta o schema-v11)
+  let comAberto = null;   // id do post com os comentários abertos
   let timer = null;
   let tickTimer = null;
 
@@ -95,10 +97,16 @@
       const re = await sb.from('mural_reactions').select('post_id, user_id, emoji').in('post_id', posts.map((p) => p.id)).limit(3000);
       if (!re.error) reacts = re.data || [];
     }
+    let comments = [];
+    const ids = posts.filter((p) => p.image_path).map((p) => p.id);
+    if (ids.length) {
+      const cm = await sb.from('mural_comments').select('id, post_id, author_id, author_name, content, created_at').in('post_id', ids).order('created_at', { ascending: false }).limit(600);
+      comments = cm.error ? null : (cm.data || []).reverse();
+    }
     if (fotosOk) await signed(posts.map((x) => x.image_path).concat([rec && rec.image_path]).filter(Boolean));
     const pv = await Promise.resolve(sb.rpc('group_proofs')).catch(() => null);
     const proofs = (pv && !pv.error && pv.data) || [];
-    return { posts, reacts, rec, members, proofs };
+    return { posts, reacts, rec, members, proofs, comments };
   }
 
   // ------------------------------------------------------------------
@@ -221,6 +229,98 @@
   }
 
   // ------------------------------------------------------------------
+  // Comentários nas fotos (janela própria: o Mural se redesenha sozinho e apagaria o que está sendo digitado)
+  // ------------------------------------------------------------------
+  const comentariosDe = (postId) => ((state && state.comments) || []).filter((c) => c.post_id === postId);
+
+  function comLabel(postId) {
+    const n = comentariosDe(postId).length;
+    return '💬 ' + (n ? n + (n === 1 ? ' comentário' : ' comentários') : 'Comentar');
+  }
+
+  function comListHtml(postId) {
+    const me = G.session && G.session.user ? G.session.user.id : null;
+    const adm = !!(G.profile && G.profile.is_admin);
+    const list = comentariosDe(postId);
+    if (!list.length) return '<p class="muted">Ninguém comentou ainda. Seja o primeiro gorila.</p>';
+    return list.map((c) => {
+      const m = memberOf(c.author_id);
+      return '<div class="cm-item">' + G.avatarHtml(m && m.avatar, c.author_name, 'mp-av') +
+        '<div class="cm-body"><strong>' + esc(c.author_name) + '</strong> <span class="muted">' + ago(c.created_at) + '</span><p>' + esc(c.content) + '</p></div>' +
+        (c.author_id === me || adm ? '<button type="button" class="cm-del" data-cdel="' + c.id + '" aria-label="Apagar comentário">' + ic('x') + '</button>' : '') +
+        '</div>';
+    }).join('');
+  }
+
+  function closeComments() {
+    const ov = document.getElementById('cmOv');
+    if (ov) ov.remove();
+    comAberto = null;
+  }
+
+  function redrawComments() {
+    const box = document.getElementById('cmList');
+    if (!box || !comAberto) return;
+    if (!state.posts.some((p) => p.id === comAberto)) { closeComments(); return; }
+    box.innerHTML = comListHtml(comAberto);
+  }
+
+  function openComments(postId) {
+    const root = document.getElementById('modalRoot');
+    if (!root) return;
+    comAberto = postId;
+    root.innerHTML = '<div class="modal-overlay" id="cmOv"><div class="modal-card cm-card" role="dialog" aria-label="Comentários">' +
+      '<div class="modal-header"><span class="modal-title">Comentários</span><button type="button" class="modal-close" id="cmX" aria-label="Fechar">✕</button></div>' +
+      '<div class="cm-list" id="cmList">' + comListHtml(postId) + '</div>' +
+      '<form class="cm-form" id="cmForm"><input type="text" id="cmTxt" maxlength="' + MAX_COM + '" placeholder="Comenta aí…" autocomplete="off">' +
+      '<button class="btn-action btn-small" type="submit">Enviar</button></form>' +
+      '<p class="error" id="cmErr"></p></div></div>';
+    const ov = document.getElementById('cmOv');
+    ov.onclick = (e) => {
+      if (e.target === ov || e.target.closest('#cmX')) { closeComments(); return; }
+      const d = e.target.closest('[data-cdel]');
+      if (d) delComment(d.dataset.cdel);
+    };
+    document.getElementById('cmForm').onsubmit = (e) => { e.preventDefault(); sendComment(); };
+  }
+
+  async function sendComment() {
+    const input = $('#cmTxt'), btn = $('#cmForm button'), err = $('#cmErr'), postId = comAberto;
+    const txt = input.value.trim();
+    if (!txt || !postId || btn.disabled) return;
+    btn.disabled = true; err.textContent = '';
+    const r = await G.sb.from('mural_comments').insert({ post_id: postId, content: txt }).select('id, post_id, author_id, author_name, content, created_at').single();
+    btn.disabled = false;
+    if (r.error) { err.textContent = 'Não consegui comentar. A foto pode já ter sumido.'; return; }
+    if (!state) return;
+    input.value = '';
+    state.comments.push(r.data);
+    redrawComments();
+    redrawList();
+    const box = $('#cmList');
+    if (box) box.scrollTop = box.scrollHeight;
+    avisarDono(r.data.id);
+  }
+
+  // se o aviso falhar, o comentário continua lá
+  async function avisarDono(id) {
+    try {
+      const ses = await G.sb.auth.getSession();
+      const token = ses.data && ses.data.session ? ses.data.session.access_token : '';
+      await fetch('/api/comentario', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ id }) });
+    } catch (e) { /* silencioso */ }
+  }
+
+  async function delComment(id) {
+    const r = await G.sb.from('mural_comments').delete().eq('id', id);
+    if (r.error) { G.toast && G.toast('Não deu pra apagar.'); return; }
+    if (!state) return;
+    state.comments = state.comments.filter((c) => c.id !== id);
+    redrawComments();
+    redrawList();
+  }
+
+  // ------------------------------------------------------------------
   // Visual
   // ------------------------------------------------------------------
   // 4 intensidades de borda esfarelada (SVG filter com ruído + deslocamento)
@@ -270,6 +370,7 @@
         (p.content ? '<p class="mp-text">' + esc(p.content) + '</p>' : '') +
         (p.image_path && urlOf(p.image_path) ? '<button class="mp-photo" data-zoom="' + esc(p.image_path) + '" aria-label="Ver foto"><img src="' + esc(urlOf(p.image_path)) + '" alt="" loading="lazy"></button>' : '') +
         '<div class="mp-reacts">' + rx + '</div>' +
+        (p.image_path && state.comments ? '<button class="mp-com" data-com="' + p.id + '">' + comLabel(p.id) + '</button>' : '') +
       '</div>' +
     '</article>';
   }
@@ -364,6 +465,7 @@
     state = d;
     redrawList();
     redrawRec();
+    redrawComments();
     const pv = $('#muralProvas');
     if (pv) pv.innerHTML = proofsHtml();
   }
@@ -493,6 +595,7 @@
         else { pend = null; $('#mpPrev').innerHTML = ''; $('#mpSend').disabled = !$('#mpTxt').value.trim(); }
       }
       else if (t.dataset.zoom) zoom(t.dataset.zoom);
+      else if (t.dataset.com) openComments(t.dataset.com);
       else if (t.id === 'mpSend') send();
       else if (t.id === 'recSend') sendRec();
       else if (t.id === 'recDel') delRec(t.dataset.id);
@@ -501,6 +604,7 @@
       else if (t.dataset.react) react(t.dataset.react, t.dataset.emoji);
     };
     G.cleanup = function () {
+      closeComments();
       const mr = document.getElementById('modalRoot'); if (mr && (mr.querySelector('.prof-card') || mr.querySelector('.lightbox'))) mr.innerHTML = '';
       view.oninput = null; view.onclick = null; view.onchange = null;
       pend = null; pendRec = null;

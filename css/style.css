@@ -609,3 +609,18 @@ svg.ic.fill { fill: currentColor; stroke: none; }
 @media (prefers-reduced-motion: reduce) { .ia-msg { animation: none; } .ia-typing i { animation: none; opacity: 0.7; } }
 
 .prova-btn { flex: none; width: 100%; }
+
+/* ---------- v11: comentários nas fotos ---------- */
+.mp-com { display: block; margin-top: 6px; padding: 4px 2px; background: none; border: 0; color: var(--areia); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.cm-card { max-height: 80vh; display: flex; flex-direction: column; gap: 10px; }
+.cm-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.cm-item { display: flex; align-items: flex-start; gap: 8px; }
+.cm-body { flex: 1; min-width: 0; font-size: 13px; }
+.cm-body span { font-size: 10.5px; }
+.cm-body p { margin: 2px 0 0; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+.cm-del { width: 24px; height: 24px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.07); color: var(--areia); cursor: pointer; }
+.cm-del svg { width: 11px; height: 11px; }
+.cm-form { display: flex; gap: 8px; }
+.cm-form input { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: #fff; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--edge); border-radius: 12px; padding: 8px 12px; outline: none; }
+.cm-form input:focus { border-color: var(--areia); }
+

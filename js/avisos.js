@@ -4,7 +4,7 @@
   const G = window.GOLIRA;
   if (!G) return;
 
-  const TIPOS = [['morning', 'Bom dia (8h)'], ['water', 'Água (11h, 15h e 19h)'], ['workout', 'Treino (18h)'], ['streak', 'Sequência (21h)']];
+  const TIPOS = [['morning', 'Bom dia (8h)'], ['water', 'Água (11h, 15h e 19h)'], ['workout', 'Treino (18h)'], ['streak', 'Sequência (21h)'], ['comments', 'Comentários nas suas fotos']];
   const suporta = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const bytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
