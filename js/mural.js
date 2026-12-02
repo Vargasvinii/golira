@@ -36,6 +36,7 @@
   const urlCache = new Map(); // caminho -> { url, t }
 
   let state = null;       // { posts, reacts, rec, comments }  (comments null = falta o schema-v11)
+  let pollN = 0;          // a cada abertura do Mural e de ~5 em ~5 min o servidor dá os selos e encerra desafios vencidos
   let comAberto = null;   // id do post com os comentários abertos
   let timer = null;
   let tickTimer = null;
@@ -72,7 +73,7 @@
   // ------------------------------------------------------------------
   // Dados
   // ------------------------------------------------------------------
-  async function load() {
+  async function load(fechar) {
     const sb = G.sb;
     const since = new Date(Date.now() - DAY_MS).toISOString();
     const qp = (cols) => sb.from('mural_posts').select(cols).gt('created_at', since).order('created_at', { ascending: false }).limit(60);
@@ -104,6 +105,7 @@
       comments = cm.error ? null : (cm.data || []).reverse();
     }
     if (fotosOk) await signed(posts.map((x) => x.image_path).concat([rec && rec.image_path]).filter(Boolean));
+    if (G.desafiosLoad) await G.desafiosLoad(fechar);
     const pv = await Promise.resolve(sb.rpc('group_proofs')).catch(() => null);
     const proofs = (pv && !pv.error && pv.data) || [];
     return { posts, reacts, rec, members, proofs, comments };
@@ -214,6 +216,7 @@
       G.avatarHtml(m.avatar, m.display_name, 'av-xl') +
       '<div class="prof-name">' + esc(m.display_name) + '</div>' +
       '<div class="prof-streak' + (n > 0 ? ' on' : '') + '"><strong>' + n + '</strong><span>' + (n === 1 ? 'dia seguido' : 'dias seguidos') + '</span></div>' +
+      (G.desafiosBadgesHtml ? G.desafiosBadgesHtml(m.id) : '') +
       '</div></div>';
     const close = () => { root.innerHTML = ''; };
     document.getElementById('profX').onclick = close;
@@ -375,6 +378,8 @@
     '</article>';
   }
 
+  const desafiosHtml = () => (G.desafiosHtml ? G.desafiosHtml((state && state.members || []).length) : '');
+
   function recadoHtml() {
     const r = state.rec;
     const isAdmin = !!(G.profile && G.profile.is_admin);
@@ -421,6 +426,7 @@
     const tag = G.groupTag;
     return FILTERS +
       '<div id="muralRec">' + recadoHtml() + '</div>' +
+      '<div id="muralDesafios">' + desafiosHtml() + '</div>' +
       stripHtml() +
       '<div id="muralProvas">' + proofsHtml() + '</div>' +
       '<div class="card-box mural-compose">' +
@@ -460,7 +466,7 @@
   // ------------------------------------------------------------------
   async function refresh() {
     if (G.route !== 'mural') return;
-    const d = await load();
+    const d = await load(++pollN % 12 === 0);
     if (G.route !== 'mural' || !d || d.missing || d.error) return;
     state = d;
     redrawList();
@@ -468,6 +474,8 @@
     redrawComments();
     const pv = $('#muralProvas');
     if (pv) pv.innerHTML = proofsHtml();
+    const dz = $('#muralDesafios');
+    if (dz) dz.innerHTML = desafiosHtml();
   }
 
   async function send() {
@@ -596,6 +604,9 @@
       }
       else if (t.dataset.zoom) zoom(t.dataset.zoom);
       else if (t.dataset.com) openComments(t.dataset.com);
+      else if (t.dataset.dz) {
+        G.desafiosAct(t.dataset.dz, t.dataset.id, (state.members || []).length).then(() => { const dz = $('#muralDesafios'); if (dz && state) dz.innerHTML = desafiosHtml(); });
+      }
       else if (t.id === 'mpSend') send();
       else if (t.id === 'recSend') sendRec();
       else if (t.id === 'recDel') delRec(t.dataset.id);
@@ -637,7 +648,8 @@
       return;
     }
 
-    const d = await load();
+    pollN = 0;
+    const d = await load(true);
     if (G.route !== 'mural') return;
     if (d.missing) {
       view.innerHTML = msg('Falta uma configuração', '<p>O mural usa as tabelas do <strong>schema.sql</strong> original (mural_posts, mural_reactions e admin_announcements). Confira no Supabase se elas existem.</p>');
