@@ -34,13 +34,25 @@
 
   /* Degradê da marca: bordô descendo pro preto */
   --grad-bordo: linear-gradient(150deg, rgba(88, 17, 26, 0.5) 0%, rgba(14, 14, 16, 0.9) 70%);
+
+  /* Liquid glass: preenchimento translúcido com brilho no topo, borda clara e reflexo interno */
+  --glass-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(255, 255, 255, 0) 62%);
+  --glass-fill: var(--glass-sheen), linear-gradient(165deg, rgba(38, 38, 44, 0.56), rgba(16, 16, 20, 0.7));
+  --glass-edge: rgba(255, 255, 255, 0.14);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.05), inset 1px 0 0 rgba(255, 255, 255, 0.06), inset -1px 0 0 rgba(255, 255, 255, 0.03);
+  --glass-drop: 0 12px 30px rgba(0, 0, 0, 0.45);
 }
 
 html, body { background: var(--bg); color: var(--texto); min-height: 100%; }
 body { font-weight: 500; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   display: flex; justify-content: center; min-height: 100vh; min-height: 100dvh;
-  background: radial-gradient(120% 55% at 50% -8%, rgba(88, 17, 26, 0.38), transparent 62%), var(--bg);
+  background:
+    radial-gradient(120% 55% at 50% -8%, rgba(88, 17, 26, 0.38), transparent 62%),
+    radial-gradient(70% 38% at 104% 58%, rgba(209, 43, 69, 0.13), transparent 70%),
+    radial-gradient(64% 34% at -6% 34%, rgba(88, 17, 26, 0.32), transparent 70%),
+    radial-gradient(60% 30% at 70% 108%, rgba(209, 43, 69, 0.1), transparent 70%),
+    var(--bg);
   background-attachment: fixed;
 }
 
@@ -725,3 +737,55 @@ svg.ic.fill { fill: currentColor; stroke: none; }
 .lite .mp-bg { filter: none !important; }
 .lite .mp-bg::after { display: none; }
 .lite .route-enter > * { animation-duration: 0.25s; }
+
+/* =====================================================================
+   Liquid glass v2: o visual do menu estendido pro app todo.
+   Blur de verdade só nas peças grandes (header, menu, modal, aviso).
+   Nos cards o vidro é simulado (translúcido + brilho + borda), que é leve.
+   ===================================================================== */
+.card-box { background: var(--glass-fill); border: 1px solid var(--glass-edge); box-shadow: var(--glass-drop), var(--glass-rim); }
+.card-box.highlight {
+  background: var(--glass-sheen), var(--grad-bordo);
+  border-color: rgba(209, 43, 69, 0.5);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 26px rgba(209, 43, 69, 0.16), var(--glass-rim);
+}
+.card-box.habit.ok {
+  background: var(--glass-sheen), linear-gradient(150deg, rgba(47, 191, 113, 0.16), rgba(14, 14, 16, 0.82) 72%);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 22px rgba(47, 191, 113, 0.18), var(--glass-rim);
+}
+.card-box.habit.bad { background: var(--glass-sheen), linear-gradient(150deg, rgba(255, 138, 155, 0.12), rgba(14, 14, 16, 0.82) 72%); }
+
+.modal-card {
+  background: var(--glass-sheen), linear-gradient(155deg, rgba(64, 18, 28, 0.8), rgba(10, 10, 12, 0.9) 70%);
+  backdrop-filter: var(--blur-md); -webkit-backdrop-filter: var(--blur-md);
+  border-color: var(--glass-edge);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(209, 43, 69, 0.18), var(--glass-rim);
+}
+
+.btn-ghost {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04));
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+.btn-action:not(.btn-agua):not(:disabled) { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 52%), linear-gradient(180deg, #7A1B2B 0%, #4C0E18 100%); }
+
+/* campos como vidro afundado: fundo escuro com sombra por dentro e reflexo na borda de baixo */
+.field input, .field select, .select, .mural-compose textarea, .rec-new textarea {
+  background-color: rgba(0, 0, 0, 0.3); border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.card-tag, .user-badge { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2); }
+.streak-best, .prof-streak, .imc-num { background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2); }
+.prof-streak.on { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 20px rgba(209, 43, 69, 0.22); }
+.imc-num { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 16px rgba(90, 184, 240, 0.3); }
+.mp-react { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16); }
+.ia-msg.bot .ia-bub { background: linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16); }
+.ia-msg.me .ia-bub { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 14px rgba(209, 43, 69, 0.2); }
+
+/* header e menu: reflexo de vidro por cima, o menu ganha um brilho especular no topo */
+.app-header { box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.07); }
+.tab-bar::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 46%); }
+
+/* modo leve: o vidro continua, só sem o blur (os fundos já são translúcidos o bastante pra ler) */
+.lite .modal-card { background: var(--glass-sheen), linear-gradient(155deg, rgba(48, 16, 22, 0.97), rgba(10, 10, 12, 0.98) 70%); }
