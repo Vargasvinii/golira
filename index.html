@@ -13,7 +13,22 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GOLIRA">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Modo leve: aparelho fraco, economia de dados ou "reduzir movimento" ligam sozinho; localStorage golira_lite = 1 (liga) ou 0 (desliga) manda mais -->
+  <script>
+    (function () {
+      try {
+        var n = navigator, pref = null;
+        try { pref = localStorage.getItem('golira_lite'); } catch (e) {}
+        var fraco = (n.deviceMemory && n.deviceMemory <= 3) || (n.hardwareConcurrency && n.hardwareConcurrency <= 2) ||
+          (n.connection && n.connection.saveData) ||
+          (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (pref === '1' || (pref !== '0' && fraco)) document.documentElement.classList.add('lite');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -21,7 +36,7 @@
   <!-- Tela de carregamento -->
   <div id="boot" class="center-screen">
     <img class="boot-logo" src="/img/gorila.png" alt="GOLIRA">
-    <p id="bootText" class="muted">Carregando a matilha…</p>
+    <p id="bootText" class="muted boot-text" role="status"></p>
   </div>
 
   <!-- Tela de login -->

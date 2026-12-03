@@ -163,10 +163,26 @@
   // ------------------------------------------------------------------
   // HTML
   // ------------------------------------------------------------------
-  function flame() {
-    return '<svg class="flame" viewBox="0 0 24 28" aria-hidden="true"><defs><linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#D12B45"/><stop offset="0.6" stop-color="#FF7A45"/><stop offset="1" stop-color="#FFC857"/></linearGradient></defs>' +
-      '<path d="M12 1c1.2 5 7 7.6 7 14.2A7 7 0 0 1 5 15.2c0-2.6 1.3-4.2 2.8-5.4.2 2.6 1.3 3.8 2.6 4.2C9.8 9.4 10.6 5 12 1z" fill="url(#fl)"/>' +
-      '<path d="M12 14c.6 2 2.6 3 2.6 5.2a2.6 2.6 0 0 1-5.2 0c0-1.4.8-2.2 1.6-3 .2 1 .6 1.5 1 1.6-.2-1.4 0-2.6 0-3.8z" fill="#FFE6A8" opacity="0.9"/></svg>';
+  // Foguinho em 3 camadas (casca, meio, miolo) que balançam em tempos diferentes.
+  // Cresce com a sequência: 0 apagado, 1-2 pequeno, 3-6 médio, 7-29 grande com faíscas, 30+ ardendo.
+  function flameLevel(n) { return n <= 0 ? 0 : n < 3 ? 1 : n < 7 ? 2 : n < 30 ? 3 : 4; }
+
+  function flame(cur) {
+    const lv = flameLevel(cur || 0);
+    const nSp = [0, 0, 2, 3, 4][lv];
+    const sp = [[22, 38, -6], [38, 34, 7], [30, 28, -2], [26, 42, 5]].slice(0, nSp).map((c, i) =>
+      '<circle class="sp" cx="' + c[0] + '" cy="' + c[1] + '" r="1.7" style="--sx:' + c[2] + 'px;animation-delay:' + (i * 0.75).toFixed(2) + 's"/>').join('');
+    return '<span class="flame-wrap lv' + lv + '" aria-hidden="true"><svg class="flame" viewBox="0 0 60 72" focusable="false">' +
+      '<defs>' +
+        '<linearGradient id="flo" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#B3243A"/><stop offset="0.55" stop-color="#FF6A3D"/><stop offset="1" stop-color="#FF9A3C"/></linearGradient>' +
+        '<linearGradient id="flm" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF7A45"/><stop offset="1" stop-color="#FFC857"/></linearGradient>' +
+        '<linearGradient id="flc" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFD97A"/><stop offset="1" stop-color="#FFF6D6"/></linearGradient>' +
+      '</defs>' +
+      '<g class="fl-o"><path d="M30 2C32 14 50 24 50 44C50 58 41 68 30 68C19 68 10 58 10 44C10 34 16 28 20 22C21 30 24 33 27 34C25 22 27 10 30 2Z" fill="url(#flo)"/></g>' +
+      '<g class="fl-m"><path d="M30 22C31 31 42 37 42 50C42 60 36 66 30 66C24 66 18 60 18 50C18 44 22 40 25 36C26 41 28 43 30 43C29 36 29 28 30 22Z" fill="url(#flm)"/></g>' +
+      '<g class="fl-c"><path d="M30 42C31 48 37 52 37 58C37 63 34 66 30 66C26 66 23 63 23 58C23 54 26 51 28 48C28.5 50 29.5 51 30.5 51C30 48 30 45 30 42Z" fill="url(#flc)"/></g>' +
+      sp +
+    '</svg></span>';
   }
 
   function sparkline(vals) {
@@ -219,7 +235,7 @@
 
     // Sequência
     let h = '<div class="card-box highlight streak-card">' +
-      '<div class="streak-row">' + flame() +
+      '<div class="streak-row">' + flame(st.cur) +
       '<div class="streak-num"><strong>' + st.cur + '</strong><span>' + (st.cur === 1 ? 'dia seguido' : 'dias seguidos') + '</span></div>' +
       '<div class="streak-best"><span>Recorde</span><strong>' + st.best + '</strong></div></div>' +
       '<p class="muted">' +

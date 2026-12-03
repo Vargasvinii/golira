@@ -346,7 +346,9 @@
       ';--pc:' + rgb(c) + ';--pc2:' + rgb(dark) +
       ';--pe:' + rgb(edge, 0.85 - 0.25 * a) +
       ';--pg:' + rgb(mix([209, 43, 69], [150, 120, 90], t), 0.28 * (1 - a)) +
-      ';--grain:' + (0.08 + 0.42 * a).toFixed(2);
+      ';--grain:' + (0.08 + 0.42 * a).toFixed(2) +
+      ';--stain:' + (0.95 * Math.pow(a, 1.2)).toFixed(2) +
+      ';--vig:' + (0.5 * a).toFixed(2);
   }
 
   function bucket(a) { return a < 0.25 ? 0 : a < 0.5 ? 1 : a < 0.8 ? 2 : 3; }
