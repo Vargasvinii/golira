@@ -33,13 +33,13 @@
   --blur-lg: blur(26px) saturate(190%);
 
   /* Degradê da marca: bordô descendo pro preto */
-  --grad-bordo: linear-gradient(150deg, rgba(88, 17, 26, 0.5) 0%, rgba(14, 14, 16, 0.9) 70%);
+  --grad-bordo: linear-gradient(150deg, rgba(96, 12, 24, 0.58) 0%, rgba(10, 8, 10, 0.92) 70%);
 
   /* Liquid glass: preenchimento translúcido com brilho no topo, borda clara e reflexo interno */
-  --glass-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(255, 255, 255, 0) 62%);
-  --glass-fill: var(--glass-sheen), linear-gradient(165deg, rgba(38, 38, 44, 0.56), rgba(16, 16, 20, 0.7));
-  --glass-edge: rgba(255, 255, 255, 0.14);
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.05), inset 1px 0 0 rgba(255, 255, 255, 0.06), inset -1px 0 0 rgba(255, 255, 255, 0.03);
+  --glass-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.01) 36%, rgba(255, 255, 255, 0) 58%);
+  --glass-fill: var(--glass-sheen), linear-gradient(165deg, rgba(18, 18, 22, 0.7), rgba(6, 6, 9, 0.82));
+  --glass-edge: rgba(255, 255, 255, 0.1);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.13), inset 0 -1px 0 rgba(255, 255, 255, 0.03), inset 1px 0 0 rgba(255, 255, 255, 0.035), inset -1px 0 0 rgba(255, 255, 255, 0.02);
   --glass-drop: 0 12px 30px rgba(0, 0, 0, 0.45);
 }
 
@@ -49,9 +49,9 @@ body {
   display: flex; justify-content: center; min-height: 100vh; min-height: 100dvh;
   background:
     radial-gradient(120% 55% at 50% -8%, rgba(88, 17, 26, 0.38), transparent 62%),
-    radial-gradient(70% 38% at 104% 58%, rgba(209, 43, 69, 0.13), transparent 70%),
-    radial-gradient(64% 34% at -6% 34%, rgba(88, 17, 26, 0.32), transparent 70%),
-    radial-gradient(60% 30% at 70% 108%, rgba(209, 43, 69, 0.1), transparent 70%),
+    radial-gradient(70% 38% at 104% 58%, rgba(110, 14, 28, 0.2), transparent 70%),
+    radial-gradient(64% 34% at -6% 34%, rgba(96, 12, 24, 0.3), transparent 70%),
+    radial-gradient(60% 30% at 70% 108%, rgba(110, 14, 28, 0.16), transparent 70%),
     var(--bg);
   background-attachment: fixed;
 }
@@ -87,7 +87,7 @@ svg.ic.fill { fill: currentColor; stroke: none; }
   padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
   display: flex; justify-content: space-between; align-items: center;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(8, 8, 10, 0.62);
+  background: rgba(5, 5, 7, 0.72);
   position: sticky; top: 0; z-index: 10;
   backdrop-filter: var(--blur-md); -webkit-backdrop-filter: var(--blur-md);
 }
@@ -121,7 +121,7 @@ svg.ic.fill { fill: currentColor; stroke: none; }
   position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%);
   width: calc(100% - 32px); max-width: 440px; height: 68px; padding: 6px;
   display: flex; border-radius: 36px; z-index: 100;
-  background: rgba(34, 34, 38, 0.5);
+  background: rgba(14, 14, 18, 0.58);
   backdrop-filter: var(--blur-lg); -webkit-backdrop-filter: var(--blur-lg);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
@@ -133,9 +133,9 @@ svg.ic.fill { fill: currentColor; stroke: none; }
 .tab-pill {
   position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 5);
   border-radius: 30px; pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.06));
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 20px rgba(209, 43, 69, 0.3);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 20px rgba(160, 22, 42, 0.38);
   transform: translateX(calc(var(--i, 0) * 100%));
   transition: transform 0.55s cubic-bezier(0.34, 1.3, 0.5, 1);
 }
@@ -727,7 +727,7 @@ svg.ic.fill { fill: currentColor; stroke: none; }
    ===================================================================== */
 .lite { --blur-sm: none; --blur-md: none; --blur-lg: none; }
 .lite .app-header { background: rgba(10, 10, 12, 0.96); }
-.lite .tab-bar { background: rgba(26, 26, 30, 0.96); }
+.lite .tab-bar { background: rgba(14, 14, 18, 0.97); }
 .lite .modal-overlay { background: rgba(0, 0, 0, 0.86); }
 .lite .toast { background: rgba(30, 30, 34, 0.96); }
 .lite .run-bar { background: rgba(40, 12, 18, 0.96); }
@@ -746,46 +746,46 @@ svg.ic.fill { fill: currentColor; stroke: none; }
 .card-box { background: var(--glass-fill); border: 1px solid var(--glass-edge); box-shadow: var(--glass-drop), var(--glass-rim); }
 .card-box.highlight {
   background: var(--glass-sheen), var(--grad-bordo);
-  border-color: rgba(209, 43, 69, 0.5);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 26px rgba(209, 43, 69, 0.16), var(--glass-rim);
+  border-color: rgba(168, 24, 44, 0.6);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 24px rgba(150, 18, 38, 0.2), var(--glass-rim);
 }
 .card-box.habit.ok {
-  background: var(--glass-sheen), linear-gradient(150deg, rgba(47, 191, 113, 0.16), rgba(14, 14, 16, 0.82) 72%);
+  background: var(--glass-sheen), linear-gradient(150deg, rgba(47, 191, 113, 0.13), rgba(8, 9, 9, 0.88) 72%);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 22px rgba(47, 191, 113, 0.18), var(--glass-rim);
 }
-.card-box.habit.bad { background: var(--glass-sheen), linear-gradient(150deg, rgba(255, 138, 155, 0.12), rgba(14, 14, 16, 0.82) 72%); }
+.card-box.habit.bad { background: var(--glass-sheen), linear-gradient(150deg, rgba(200, 40, 60, 0.14), rgba(8, 8, 9, 0.88) 72%); }
 
 .modal-card {
-  background: var(--glass-sheen), linear-gradient(155deg, rgba(64, 18, 28, 0.8), rgba(10, 10, 12, 0.9) 70%);
+  background: var(--glass-sheen), linear-gradient(155deg, rgba(56, 8, 18, 0.88), rgba(6, 6, 8, 0.94) 70%);
   backdrop-filter: var(--blur-md); -webkit-backdrop-filter: var(--blur-md);
   border-color: var(--glass-edge);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(209, 43, 69, 0.18), var(--glass-rim);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(150, 18, 38, 0.22), var(--glass-rim);
 }
 
 .btn-ghost {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04));
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 4px 12px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02));
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), inset 0 -1px 0 rgba(255, 255, 255, 0.025), 0 4px 12px rgba(0, 0, 0, 0.35);
 }
-.btn-action:not(.btn-agua):not(:disabled) { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 52%), linear-gradient(180deg, #7A1B2B 0%, #4C0E18 100%); }
+.btn-action:not(.btn-agua):not(:disabled) { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 50%), linear-gradient(180deg, #7A1B2B 0%, #4C0E18 100%); }
 
 /* campos como vidro afundado: fundo escuro com sombra por dentro e reflexo na borda de baixo */
 .field input, .field select, .select, .mural-compose textarea, .rec-new textarea {
-  background-color: rgba(0, 0, 0, 0.3); border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+  background-color: rgba(0, 0, 0, 0.42); border-color: rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
 }
 
-.card-tag, .user-badge { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2); }
-.streak-best, .prof-streak, .imc-num { background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2); }
-.prof-streak.on { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 20px rgba(209, 43, 69, 0.22); }
-.imc-num { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 16px rgba(90, 184, 240, 0.3); }
-.mp-react { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16); }
-.ia-msg.bot .ia-bub { background: linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16); }
-.ia-msg.me .ia-bub { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 14px rgba(209, 43, 69, 0.2); }
+.card-tag, .user-badge { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.streak-best, .prof-streak, .imc-num { background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.prof-streak.on { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 20px rgba(209, 43, 69, 0.22); }
+.imc-num { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 16px rgba(90, 184, 240, 0.3); }
+.mp-react { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.ia-msg.bot .ia-bub { background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.ia-msg.me .ia-bub { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 14px rgba(209, 43, 69, 0.16); }
 
 /* header e menu: reflexo de vidro por cima, o menu ganha um brilho especular no topo */
 .app-header { box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.07); }
-.tab-bar::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 46%); }
+.tab-bar::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 46%); }
 
 /* modo leve: o vidro continua, só sem o blur (os fundos já são translúcidos o bastante pra ler) */
-.lite .modal-card { background: var(--glass-sheen), linear-gradient(155deg, rgba(48, 16, 22, 0.97), rgba(10, 10, 12, 0.98) 70%); }
+.lite .modal-card { background: var(--glass-sheen), linear-gradient(155deg, rgba(44, 8, 16, 0.97), rgba(6, 6, 8, 0.98) 70%); }
