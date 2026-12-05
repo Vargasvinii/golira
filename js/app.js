@@ -110,6 +110,11 @@
     return '<span class="' + c + ' ini">' + esc((String(name || '?').trim()[0] || '?').toUpperCase()) + '</span>';
   };
   G.icon = icon;
+  // ganchos usados pelo cadastro em cards (js/onboarding.js)
+  G.app = {
+    normalizaTag: (t) => normalizaTag(t),
+    refresh: async () => { await loadProfile(); updateBadge(); renderRoute(); },
+  };
   G.waterState = function () { return { total: water.total, goal: profile ? profile.water_goal_ml : 3000 }; };
   G.redrawHoje = function () { drawHoje(); };
   G.icon = icon;
@@ -190,7 +195,9 @@
     showScreen('app');
     updateBadge();
     renderRoute();
-    if (profile.weight_kg == null || profile.height_cm == null) openSettings(true);
+    if (profile.weight_kg == null || profile.height_cm == null) {
+      if (G.onboarding) G.onboarding(); else openSettings(true);
+    }
     else if (window.GOLIRA.novidades) window.GOLIRA.novidades();
   }
 

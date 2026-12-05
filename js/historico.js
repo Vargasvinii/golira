@@ -153,11 +153,7 @@
     if (!(w > 0) || !(hCm > 0)) return null;
     const m = hCm / 100;
     const v = w / (m * m);
-    let cls = 'Peso normal';
-    if (v < 18.5) cls = 'Abaixo do peso';
-    else if (v >= 30) cls = 'Obesidade';
-    else if (v >= 25) cls = 'Sobrepeso';
-    return { v, cls };
+    return { v };
   }
 
   // ------------------------------------------------------------------
@@ -273,8 +269,8 @@
     h += '<div class="card-box"><div class="card-header-flex"><span class="card-title-text">Peso e IMC</span><span class="card-tag">Corpo</span></div>';
     if (imc) {
       h += '<div class="imc-row"><div class="imc-num"><strong>' + fmt(imc.v) + '</strong><span>IMC</span></div>' +
-        '<div class="imc-txt"><div class="imc-cls">' + imc.cls + '</div><div class="muted">' + kg(lastW) + ' kg · ' + G.profile.height_cm + ' cm</div></div></div>' +
-        '<p class="muted">O IMC não enxerga músculo: quem treina pode dar "sobrepeso" sem ter gordura sobrando. Use como referência, não como sentença.</p>';
+        '<div class="imc-txt"><div class="imc-cls">Seu IMC hoje</div><div class="muted">' + kg(lastW) + ' kg · ' + G.profile.height_cm + ' cm</div></div></div>' +
+        '<p class="muted">O IMC é só uma referência geral: ele não enxerga músculo, então não diz nada sobre a sua forma. O que vale é a sua evolução ao longo do tempo.</p>';
     }
     if (ws.length >= 2) {
       const diff = Number(ws[ws.length - 1].weight_kg) - Number(ws[0].weight_kg);

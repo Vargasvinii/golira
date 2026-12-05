@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>GOLIRA — Política de Privacidade</title>
+  <meta name="description" content="Como o GOLIRA trata os seus dados.">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #050506; --neon: #D12B45; --areia: #ECD3B5; --texto: #E9E9E9; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 500; color: var(--texto); background: var(--bg); line-height: 1.65;
+      background-image: radial-gradient(900px 480px at 50% -120px, rgba(110, 14, 28, .45), transparent 70%);
+      padding: calc(28px + env(safe-area-inset-top)) 18px calc(48px + env(safe-area-inset-bottom));
+    }
+    .wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    .logo { width: min(200px, 56%); height: auto; display: block; margin: 0 auto; }
+    h1 { font-family: 'Archivo', sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -.4px; color: var(--areia); text-align: center; }
+    .upd { text-align: center; font-size: 13px; color: rgba(233,233,233,.55); margin-top: -12px; }
+    section { background: linear-gradient(165deg, rgba(18,18,22,.7), rgba(6,6,9,.82)); border: 1px solid rgba(255,255,255,.1); border-radius: 20px; padding: 18px; }
+    h2 { font-family: 'Archivo', sans-serif; font-size: 17px; font-weight: 800; color: var(--areia); margin-bottom: 8px; }
+    p, li { font-size: 14px; color: rgba(233,233,233,.85); }
+    p + p, p + ul, ul + p { margin-top: 8px; }
+    ul { padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+    a { color: var(--areia); }
+    .back { text-align: center; font-size: 14px; }
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <img class="logo" src="/img/logo.png" alt="GOLIRA">
+  <h1>Política de Privacidade</h1>
+  <p class="upd">Atualizada em dezembro de 2026</p>
+
+  <section>
+    <h2>Quem somos</h2>
+    <p>O GOLIRA é um app de hábitos saudáveis e acompanhamento de treino, com o Gorilão como parceiro de IA. É mantido por Vinícius Vargas, administrador do app. Esta página explica quais dados o app guarda, pra que servem e como você controla tudo.</p>
+  </section>
+
+  <section>
+    <h2>Quais dados coletamos</h2>
+    <ul>
+      <li><strong>Conta:</strong> nome e e-mail da sua conta Google, usados só pra você entrar.</li>
+      <li><strong>Cadastro:</strong> nome ou nick, altura, peso, foco (opcional) e meta diária de água.</li>
+      <li><strong>Uso do app:</strong> registros de água e de peso, hábitos do dia, treinos e fichas, sequência de dias, recados, comentários e reações no Mural, desafios.</li>
+      <li><strong>Cigarros (opcional):</strong> só se você ativar o acompanhamento: meta e contagem diária.</li>
+      <li><strong>Fotos:</strong> foto de perfil, fotos que você postar no Mural e a foto de comprovação de treino (veja abaixo).</li>
+      <li><strong>Avisos:</strong> se você ativar as notificações, guardamos o endereço técnico do seu aparelho pra enviá-las.</li>
+    </ul>
+    <p>Peso, altura e hábitos de saúde são dados pessoais sensíveis. Por isso o aceite é pedido de forma separada no cadastro.</p>
+  </section>
+
+  <section>
+    <h2>Pra que usamos</h2>
+    <ul>
+      <li>Calcular sua meta de água, seu IMC de referência e sua evolução.</li>
+      <li>Mostrar sua sequência, histórico e desafios.</li>
+      <li>Personalizar as respostas, fichas e avaliações do Gorilão.</li>
+      <li>Enviar avisos, se você ligar essa opção.</li>
+    </ul>
+    <p>Não vendemos seus dados e não usamos anúncios.</p>
+  </section>
+
+  <section>
+    <h2>Quem vê o quê</h2>
+    <ul>
+      <li><strong>Peso, altura, meta de água, histórico e cigarros:</strong> só você. A matilha nunca vê.</li>
+      <li><strong>Seu perfil:</strong> se a opção "Aparecer pra minha matilha" estiver ligada, o grupo vê seu nome, sua foto e sua sequência de dias.</li>
+      <li><strong>Mural:</strong> recados, fotos, comentários e reações são vistos por quem está no mesmo grupo. Os recados somem em 24 horas.</li>
+      <li><strong>Comprovação de treino:</strong> a foto é analisada e descartada, não fica guardada. O Mural mostra só o selo "TREINO PAGO", a menos que você escolha mostrar a foto.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Com quem os dados passam</h2>
+    <p>Pra o app funcionar, usamos serviços de terceiros:</p>
+    <ul>
+      <li><strong>Google:</strong> login com a sua conta.</li>
+      <li><strong>Supabase:</strong> banco de dados e autenticação, onde seus dados ficam guardados.</li>
+      <li><strong>Vercel:</strong> hospedagem do site.</li>
+      <li><strong>Groq:</strong> inteligência artificial do Gorilão. Quando você conversa com ele, ou pede uma avaliação, enviamos sua mensagem e um resumo do seu dia (como água, treino e, se você acompanha, cigarros) pra gerar a resposta. A foto de comprovação de treino também é enviada pra conferência.</li>
+    </ul>
+    <p>O Gorilão não é médico e não substitui orientação profissional de saúde.</p>
+  </section>
+
+  <section>
+    <h2>Seus direitos</h2>
+    <p>Pela LGPD (Lei 13.709/2018), você pode pedir acesso aos seus dados, correção, exclusão e a retirada do consentimento a qualquer momento. Dá pra corrigir nome, peso, altura, meta, foto e cigarros direto nas Configurações do app. Pra pedir a exclusão completa da conta e dos dados, fale com o administrador do GOLIRA pelo próprio app (Mural) ou pelo contato de quem te convidou.</p>
+  </section>
+
+  <section>
+    <h2>Segurança e mudanças</h2>
+    <p>Os dados ficam em servidor com acesso restrito e só você acessa a sua conta. Nenhum sistema é 100% imune, mas cuidamos pra coletar só o necessário. Se esta política mudar de forma relevante, avisamos no app.</p>
+  </section>
+
+  <p class="back"><a href="/">Voltar pro GOLIRA</a></p>
+</main>
+</body>
+</html>
