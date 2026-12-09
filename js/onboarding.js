@@ -181,7 +181,7 @@
   }
 
   function go(d) {
-    if (st.busy) return;
+    if (st.busy || st.installing) return;
     const n = st.step + d;
     if (n < 0 || n >= TOTAL) return;
     st.step = n;
@@ -189,7 +189,7 @@
   }
 
   function next() {
-    if (st.busy) return;
+    if (st.busy || st.installing) return;
     const err = validate();
     if (err) { setErr(err); return; }
     if (st.step === TOTAL - 1) { finish(); return; }
@@ -227,10 +227,45 @@
     if (G.habitosSaveCfg) smokeErr = await G.habitosSaveCfg(st.smoke === true, st.smoke === true ? st.smokeGoal : null);
 
     await G.app.refresh();
-    root.classList.add('ob-out');
-    setTimeout(() => { if (root) root.remove(); root = null; document.body.classList.remove('ob-open'); }, 380);
     G.confetti && G.confetti();
     G.toast && G.toast(smokeErr ? 'Bem-vindo! Só não consegui salvar o cigarro: ' + smokeErr : 'Bem-vindo à matilha! 🦍');
+    // último passo: ensinar a deixar o app na tela inicial (só se ainda não estiver instalado)
+    if (G.instalar && G.instalar.mostrarNoCadastro()) { instalarStep(); return; }
+    fechar();
+  }
+
+  function fechar() {
+    if (!root) return;
+    root.classList.add('ob-out');
+    setTimeout(() => { if (root) root.remove(); root = null; document.body.classList.remove('ob-open'); }, 380);
+  }
+
+  // Cadastro já salvo: mesma tela, agora com o passo a passo de instalação
+  function instalarStep() {
+    const I = G.instalar;
+    st.busy = false;
+    st.installing = true; // o cadastro já foi salvo: Enter e Voltar não podem refazer nada
+    root.querySelectorAll('.ob-prog i').forEach((el) => el.classList.add('on'));
+    const form = $('#obForm');
+    form.className = 'ob-card ob-from-right';
+    form.innerHTML = '<div class="ob-eyebrow">Último passo</div><h2 class="ob-title">' +
+      (I.interno() ? 'Abra no navegador' : 'Deixe o Gorilão na tela inicial') + '</h2>' + I.cartaoHtml();
+
+    const a = I.acaoPrincipal();
+    $('.ob-foot', root).innerHTML = '<p class="error ob-err" id="obErr" role="alert"></p>' +
+      '<div class="ob-btns"><button type="button" class="btn-ghost ob-back" id="obLater">' + (I.interno() ? 'Continuar assim' : 'Depois') + '</button>' +
+      '<button type="button" class="btn-action btn-lg ob-next" id="obInstall">' + a.label + '</button></div>';
+
+    $('#obLater').addEventListener('click', fechar);
+    $('#obInstall').addEventListener('click', async () => {
+      const btn = $('#obInstall');
+      btn.disabled = true;
+      const r = await I.acaoPrincipal().run();
+      if (r === 'fechar') { fechar(); return; }
+      btn.disabled = false;
+      // o botão do Chrome já foi usado (ou recusado): mostra o passo a passo manual
+      if (!I.interno()) instalarStep();
+    });
   }
 
   G.onboarding = function () { if (!root) mount(); };

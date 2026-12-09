@@ -876,3 +876,38 @@ svg.ic.fill { fill: currentColor; stroke: none; }
 .ob-btns .ob-back { flex: none; padding: 0 20px; }
 .ob-btns .ob-next { flex: 1; max-width: none; }
 .lite .login-glow { animation: none; }
+
+/* ---------- Instalar na tela inicial ---------- */
+.inst-perks { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-base); color: rgba(233, 233, 233, 0.82); line-height: 1.45; }
+.inst-perks li { position: relative; padding-left: 20px; }
+.inst-perks li::before { content: ''; position: absolute; left: 2px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--esm); box-shadow: 0 0 8px rgba(47, 191, 113, 0.55); }
+.inst-steps { list-style: none; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.1); }
+.inst-steps li { display: flex; align-items: flex-start; gap: 12px; font-size: var(--fs-md); line-height: 1.5; color: rgba(233, 233, 233, 0.9); }
+.inst-steps strong { color: var(--areia); }
+.inst-n {
+  flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px;
+  font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 800; color: #F6E7D4;
+  background: linear-gradient(180deg, #7A1B2B, #4C0E18); border: 1px solid rgba(209, 43, 69, 0.7); box-shadow: 0 0 10px rgba(209, 43, 69, 0.3);
+}
+.inst-ico { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; color: var(--areia); }
+.inst-hint, .inst-lead { font-size: var(--fs-sm); line-height: 1.5; color: rgba(233, 233, 233, 0.62); }
+.inst-lead { font-size: var(--fs-md); color: rgba(233, 233, 233, 0.85); }
+.inst-modal { display: flex; flex-direction: column; gap: 12px; }
+.inst-modal .ob-sub { font-size: var(--fs-base); }
+.inst-url { display: flex; gap: 8px; align-items: stretch; width: 100%; }
+.inst-url input {
+  flex: 1; min-width: 0; padding: 11px 12px; border-radius: 14px; font-size: var(--fs-base); color: var(--areia);
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.13); outline: none;
+}
+.inst-url .btn-ghost { flex: none; padding: 0 14px; font-size: var(--fs-sm); }
+.inst-chrome { display: flex; justify-content: center; text-decoration: none; text-align: center; }
+.inst-banner { gap: 10px; padding: 14px 16px; }
+.inst-banner .row-btns .btn-action, .inst-banner .row-btns .btn-ghost { padding: 10px 8px; font-size: var(--fs-sm); }
+.inst-warn {
+  width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; text-align: left;
+  background: var(--glass-sheen), linear-gradient(150deg, rgba(110, 14, 28, 0.5), rgba(10, 8, 10, 0.92));
+  border: 1px solid rgba(168, 24, 44, 0.7); box-shadow: var(--glass-drop), var(--glass-rim);
+}
+.inst-warn strong { font-family: var(--font-display); font-size: var(--fs-lg); color: var(--areia); }
+.inst-warn p { font-size: var(--fs-sm); line-height: 1.5; color: rgba(233, 233, 233, 0.82); }
+.inst-warn .btn-link { align-self: center; }
