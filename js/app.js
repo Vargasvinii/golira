@@ -355,12 +355,7 @@
       '</div>' +
 
       hojeExtra +
-      (G.habitosHtml ? G.habitosHtml() : '') +
-
-      '<div class="card-box">' +
-        '<div class="card-header-flex"><span class="card-title-text">Foco da Matilha</span><span class="card-tag">Prioridade</span></div>' +
-        '<div class="card-body"><p>Mantenha o foco nos treinos, siga o plano e registre seus hábitos com precisão para fechar o dia no verde!</p></div>' +
-      '</div>';
+      (G.habitosHtml ? G.habitosHtml() : '');
 
     if (G.gorilaoMount) G.gorilaoMount();
     const bw = $('.bw');

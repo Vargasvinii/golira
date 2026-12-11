@@ -194,7 +194,9 @@
   }
 
   function stripHtml() {
-    const ms = state.members || [];
+    // maior sequência primeiro; empate fica em ordem alfabética
+    const ms = (state.members || []).slice().sort((a, b) =>
+      streakOf(b) - streakOf(a) || String(a.display_name).localeCompare(String(b.display_name), 'pt-BR'));
     if (ms.length < 2) return '';
     return '<div class="matilha-strip" role="list">' + ms.map((m) => {
       const n = streakOf(m);
