@@ -689,6 +689,9 @@ svg.ic.fill { fill: currentColor; stroke: none; }
 .cm-body p { margin: 2px 0 0; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
 .cm-del { width: 24px; height: 24px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.07); color: var(--areia); cursor: pointer; }
 .cm-del svg { width: 11px; height: 11px; }
+.den-item { padding: 10px 0; border-top: 1px solid var(--edge); }
+.den-text { margin: 4px 0; white-space: pre-wrap; word-break: break-word; }
+.den-btns { display: flex; gap: 18px; margin-top: 4px; }
 .cm-form { display: flex; gap: 8px; }
 .cm-form input { flex: 1; min-width: 0; font: inherit; font-size: var(--fs-lg); color: #fff; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--edge); border-radius: 12px; padding: 8px 12px; outline: none; }
 .cm-form input:focus { border-color: var(--areia); }

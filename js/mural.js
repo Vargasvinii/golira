@@ -28,6 +28,7 @@
   const rgb = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a == null ? 1 : a) + ')';
 
   const BUCKET = 'mural';
+  const FLAG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg>';
   const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
   let fotosOk = true;     // false se o schema-v7-fotos.sql ainda não foi rodado
   let pend = null;        // foto escolhida pra postar  { blob, url }
@@ -108,7 +109,13 @@
     if (G.desafiosLoad) await G.desafiosLoad(fechar);
     const pv = await Promise.resolve(sb.rpc('group_proofs')).catch(() => null);
     const proofs = (pv && !pv.error && pv.data) || [];
-    return { posts, reacts, rec, members, proofs, comments };
+    let reports = [];
+    if (G.profile && G.profile.is_admin) {
+      // sem o schema-v14 a consulta falha e a lista fica vazia
+      const dn = await sb.from('mural_reports').select('id, post_id, comment_id, reporter_name, author_name, content, had_photo, created_at').order('created_at', { ascending: false }).limit(50);
+      if (!dn.error) reports = dn.data || [];
+    }
+    return { posts, reacts, rec, members, proofs, comments, reports };
   }
 
   // ------------------------------------------------------------------
@@ -252,7 +259,9 @@
       const m = memberOf(c.author_id);
       return '<div class="cm-item">' + G.avatarHtml(m && m.avatar, c.author_name, 'mp-av') +
         '<div class="cm-body"><strong>' + esc(c.author_name) + '</strong> <span class="muted">' + ago(c.created_at) + '</span><p>' + esc(c.content) + '</p></div>' +
-        (c.author_id === me || adm ? '<button type="button" class="cm-del" data-cdel="' + c.id + '" aria-label="Apagar comentário">' + ic('x') + '</button>' : '') +
+        (c.author_id === me || adm
+          ? '<button type="button" class="cm-del" data-cdel="' + c.id + '" aria-label="Apagar comentário">' + ic('x') + '</button>'
+          : '<button type="button" class="cm-del" data-crep="' + c.id + '" aria-label="Denunciar comentário" title="Denunciar">' + FLAG + '</button>') +
         '</div>';
     }).join('');
   }
@@ -285,6 +294,8 @@
       if (e.target === ov || e.target.closest('#cmX')) { closeComments(); return; }
       const d = e.target.closest('[data-cdel]');
       if (d) delComment(d.dataset.cdel);
+      const f = e.target.closest('[data-crep]');
+      if (f) denunciar(comAberto, f.dataset.crep);
     };
     document.getElementById('cmForm').onsubmit = (e) => { e.preventDefault(); sendComment(); };
   }
@@ -318,11 +329,12 @@
 
   async function delComment(id) {
     const r = await G.sb.from('mural_comments').delete().eq('id', id);
-    if (r.error) { G.toast && G.toast('Não deu pra apagar.'); return; }
-    if (!state) return;
-    state.comments = state.comments.filter((c) => c.id !== id);
+    if (r.error) { G.toast && G.toast('Não deu pra apagar.'); return false; }
+    if (!state) return false;
+    state.comments = (state.comments || []).filter((c) => c.id !== id);
     redrawComments();
     redrawList();
+    return true;
   }
 
   // ------------------------------------------------------------------
@@ -372,7 +384,9 @@
             ? '<button class="mp-avb" data-prof="' + p.author_id + '" aria-label="Ver perfil">' + G.avatarHtml(memberOf(p.author_id).avatar, p.author_name, 'mp-av') + '</button>'
             : G.avatarHtml(null, p.author_name, 'mp-av')) +
           '<div class="mp-who"><strong>' + esc(p.author_name || 'Gorila') + '</strong><span>' + ago(p.created_at) + ' · ' + leftLabel(p.created_at) + '</span></div>' +
-          (p.author_id === me ? '<button class="mp-del" data-del="' + p.id + '" aria-label="Apagar recado">' + ic('x') + '</button>' : '') +
+          (p.author_id === me || (G.profile && G.profile.is_admin)
+            ? '<button class="mp-del" data-del="' + p.id + '" aria-label="Apagar recado">' + ic('x') + '</button>'
+            : '<button class="mp-del" data-rep="' + p.id + '" aria-label="Denunciar recado" title="Denunciar">' + FLAG + '</button>') +
         '</div>' +
         (p.content ? '<p class="mp-text">' + esc(p.content) + '</p>' : '') +
         (p.image_path && urlOf(p.image_path) ? '<button class="mp-photo" data-zoom="' + esc(p.image_path) + '" aria-label="Ver foto"><img src="' + esc(urlOf(p.image_path)) + '" alt="" loading="lazy"></button>' : '') +
@@ -383,6 +397,57 @@
   }
 
   const desafiosHtml = () => (G.desafiosHtml ? G.desafiosHtml((state && state.members || []).length) : '');
+
+  // fila de denúncias: só o ADM recebe dados aqui
+  function denunciasHtml() {
+    const ds = (state && state.reports) || [];
+    if (!ds.length) return '';
+    return '<div class="card-box highlight"><div class="card-header-flex"><span class="card-title-text">Denúncias</span><span class="card-tag">ADM</span></div>' +
+      ds.map((d) => '<div class="den-item">' +
+        '<p class="muted">' + esc(d.reporter_name) + ' denunciou ' + (d.comment_id ? 'um comentário' : 'um recado') + ' de <strong>' + esc(d.author_name) + '</strong> · ' + dateLabel(d.created_at) + '</p>' +
+        (d.content ? '<p class="den-text">' + esc(d.content) + '</p>' : '') +
+        (d.had_photo ? '<p class="muted">Tinha foto (veja no Mural enquanto não some).</p>' : '') +
+        '<div class="den-btns">' +
+          '<button type="button" class="btn-link danger" data-denapagar="' + d.id + '">Apagar conteúdo</button>' +
+          '<button type="button" class="btn-link" data-denok="' + d.id + '">Ignorar</button>' +
+        '</div></div>').join('') +
+      '</div>';
+  }
+  function redrawDen() {
+    const el = $('#muralDen');
+    if (el) el.innerHTML = denunciasHtml();
+  }
+
+  async function denunciar(postId, commentId) {
+    if (!window.confirm('Denunciar pro ADM?')) return;
+    const body = { post_id: postId };
+    if (commentId) body.comment_id = commentId;
+    const r = await G.sb.from('mural_reports').insert(body);
+    if (!G.toast) return;
+    if (!r.error) G.toast('Denúncia enviada pro ADM.');
+    else G.toast(r.error.code === '23505' ? 'Você já denunciou isso.' : 'Não consegui denunciar agora.');
+  }
+
+  // tira da fila todas as denúncias do mesmo item
+  async function resolver(filtro) {
+    const ids = ((state && state.reports) || []).filter(filtro).map((d) => d.id);
+    if (!ids.length) return;
+    const r = await G.sb.from('mural_reports').delete().in('id', ids);
+    if (r.error) { G.toast && G.toast('Não deu pra resolver.'); return; }
+    if (!state) return;
+    state.reports = state.reports.filter((d) => ids.indexOf(d.id) < 0);
+    redrawDen();
+  }
+
+  async function apagarDenunciado(reportId) {
+    const d = ((state && state.reports) || []).find((x) => x.id === reportId);
+    if (!d || !window.confirm('Apagar esse conteúdo pra toda a matilha?')) return;
+    if (d.comment_id) {
+      if (await delComment(d.comment_id)) await resolver((x) => x.comment_id === d.comment_id);
+    } else if (await del(d.post_id, true)) {
+      await resolver((x) => x.post_id === d.post_id);
+    }
+  }
 
   function recadoHtml() {
     const r = state.rec;
@@ -429,6 +494,7 @@
   function shell() {
     const tag = G.groupTag;
     return FILTERS +
+      '<div id="muralDen">' + denunciasHtml() + '</div>' +
       '<div id="muralRec">' + recadoHtml() + '</div>' +
       '<div id="muralDesafios">' + desafiosHtml() + '</div>' +
       stripHtml() +
@@ -475,6 +541,7 @@
     state = d;
     redrawList();
     redrawRec();
+    redrawDen();
     redrawComments();
     const pv = $('#muralProvas');
     if (pv) pv.innerHTML = proofsHtml();
@@ -512,14 +579,20 @@
     G.toast && G.toast('Recado no mural!');
   }
 
-  async function del(id) {
+  async function del(id, confirmado) {
     const alvo = state.posts.find((x) => x.id === id);
-    const r = await G.sb.from('mural_posts').delete().eq('id', id);
-    if (r.error) { G.toast && G.toast('Não deu pra apagar.'); return; }
+    const meu = alvo && G.session && alvo.author_id === G.session.user.id;
+    if (!meu && !confirmado && !window.confirm('Apagar o recado de outra pessoa?')) return false;
+    const r = await G.sb.from('mural_posts').delete().eq('id', id).select('id');
+    if (r.error) { G.toast && G.toast('Não deu pra apagar.'); return false; }
+    // nada apagado: ou o recado já sumiu, ou o banco ainda não tem a permissão do ADM
+    if (alvo && !(r.data || []).length) { G.toast && G.toast('Não deu pra apagar.'); return false; }
+    if (!state) return false;
     if (alvo) apagarFoto(alvo.image_path);
     state.posts = state.posts.filter((p) => p.id !== id);
     state.reacts = state.reacts.filter((x) => x.post_id !== id);
     redrawList();
+    return true;
   }
 
   async function react(postId, emoji) {
@@ -616,6 +689,12 @@
       else if (t.id === 'recDel') delRec(t.dataset.id);
       else if (t.dataset.prof) profileCard(t.dataset.prof);
       else if (t.dataset.del) del(t.dataset.del);
+      else if (t.dataset.rep) denunciar(t.dataset.rep);
+      else if (t.dataset.denapagar) apagarDenunciado(t.dataset.denapagar);
+      else if (t.dataset.denok) {
+        const d = state.reports.find((x) => x.id === t.dataset.denok);
+        if (d) resolver((x) => x.post_id === d.post_id && x.comment_id === d.comment_id);
+      }
       else if (t.dataset.react) react(t.dataset.react, t.dataset.emoji);
     };
     G.cleanup = function () {

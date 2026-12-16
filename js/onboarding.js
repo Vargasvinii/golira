@@ -79,7 +79,7 @@
 
     // 5 - matilha + aceite
     () => head(6, 'Bem-vindo à <span class="ob-brand">MATILHA</span>', 'Você entra no grupo geral: é onde o Mural junta os recados de todo mundo, os desafios da semana e a sua sequência.') +
-      '<label class="check-line ob-consent"><input type="checkbox" name="consent"' + (st.consent ? ' checked' : '') + '><span>Li e aceito a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>, inclusive o uso dos meus dados de saúde (peso, altura, água e, se eu informar, cigarros) pra personalizar o app.</span></label>',
+      '<label class="check-line ob-consent"><input type="checkbox" name="consent"' + (st.consent ? ' checked' : '') + '><span>Li e aceito os <a href="/termos.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>, inclusive o uso dos meus dados de saúde (peso, altura, água e, se eu informar, cigarros) pra personalizar o app.</span></label>',
   ];
 
   // ---------------- tela ----------------
